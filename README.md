@@ -34,6 +34,13 @@ Built for **Vivo Y29e (Android 16)**; works on Android 8.0+ (API 26+).
    Every push to `main` builds the APK and uploads it as a workflow
    artifact. A `v*` tag (or manual run with a tag) also publishes a
    GitHub Release with the APK attached.
+6. **Phone Auto-Update** (`UpdateChecker.kt`, v0.2.0+)
+   On launch Punch quietly checks the latest Release's `version.json`.
+   If a newer version exists it downloads the APK in the background and
+   asks *"Punch aa gaya — Install karo?"*. Android still confirms every
+   install (allow "Install unknown apps" for Punch once). No AndroidX —
+   the APK is served to the installer by Punch's own tiny provider.
+   Manual check: **Update check karo** button on the home screen.
 
 ## Install on Vivo Y29e (Android 16)
 

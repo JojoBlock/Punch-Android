@@ -2,6 +2,7 @@ package app.punch.android
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -79,6 +80,10 @@ class MainActivity : Activity() {
             stopService(Intent(this, BubbleService::class.java))
             toast("Bubble band.")
         })
+        root.addView(button("Update check karo") {
+            toast("Update check ho raha hai...")
+            checkForUpdate(manual = true)
+        })
 
         root.addView(TextView(this).apply {
             text = "Gemini API key (sirf is phone me encrypted save hoti hai)"
@@ -124,6 +129,34 @@ class MainActivity : Activity() {
         root.addView(quick)
 
         setContentView(scroll)
+
+        // Silent auto-update check on launch; only speaks up when a newer
+        // APK has finished downloading and is ready to install.
+        checkForUpdate(manual = false)
+    }
+
+    private fun checkForUpdate(manual: Boolean) {
+        UpdateChecker.check(
+            this,
+            onUpdateReady = { versionName, install ->
+                if (!isFinishing && !isDestroyed) {
+                    AlertDialog.Builder(this)
+                        .setTitle("🐵 Punch $versionName aa gaya!")
+                        .setMessage(
+                            "Naya version download ho gaya hai. " +
+                                "Install karne par Android ek baar permission mangega."
+                        )
+                        .setPositiveButton("Install karo") { _, _ -> install() }
+                        .setNegativeButton("Baad me", null)
+                        .show()
+                }
+            },
+            onNoUpdate = if (manual) {
+                { toast("Punch up to date hai. ✅") }
+            } else {
+                null
+            },
+        )
     }
 
     override fun onResume() {

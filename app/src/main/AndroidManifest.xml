@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Auto-update: open Android's installer for a downloaded Punch APK.
+         The user still confirms every install; nothing installs silently. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Let Punch find/open the user's launcher apps by name. -->
     <queries>
@@ -44,6 +47,14 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <!-- Serves the downloaded update APK to the system installer
+             (own provider, no AndroidX FileProvider dependency). -->
+        <provider
+            android:name=".ApkFileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service
             android:name=".BubbleService"

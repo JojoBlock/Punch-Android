@@ -94,3 +94,7 @@ project stays small and builds fast.
 
 MIT — see [LICENSE](LICENSE). Punch desktop:
 [JojoBlock/Punch](https://github.com/JojoBlock/Punch).
+
+
+## v0.2.1 install fix
+Non-debuggable release APK; REQUEST_INSTALL_PACKAGES removed (Vivo security refused v0.2.0 debug APK). If still blocked: Play Protect > scan, or Settings > Security > Install unknown apps for browser, and Vivo iManager allow. Stable release keystore secret still needed for seamless updates (CI debug key changes each run, so uninstall old before installing a differently-signed build).

@@ -7,9 +7,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Auto-update: open Android's installer for a downloaded Punch APK.
-         The user still confirms every install; nothing installs silently. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- NOTE: no REQUEST_INSTALL_PACKAGES. Accessibility + overlay +
+         install-packages together trip Vivo/Funtouch security and the
+         APK is refused ("App not installed"). Updates open the release
+         page in the browser instead; user installs manually. -->
 
     <!-- Let Punch find/open the user's launcher apps by name. -->
     <queries>
@@ -24,7 +25,8 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Punch">
+        android:theme="@style/Theme.Punch"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"

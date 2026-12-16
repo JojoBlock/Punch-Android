@@ -11,13 +11,20 @@ android {
         applicationId = "app.punch.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Non-debuggable release build: Vivo/Funtouch + Play Protect
+            // refuse debuggable debug APKs sideloaded with Accessibility.
+            // Signed with the debug key until a stable release keystore
+            // secret is added (see README) so the APK is installable.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

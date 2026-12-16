@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -121,27 +120,13 @@ object UpdateChecker {
     }
 
     private fun installApk(context: Context, apkFile: File) {
-        // Android 8+: user must allow Punch to install unknown apps once.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !context.packageManager.canRequestPackageInstalls()
-        ) {
-            val settings = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:${context.packageName}")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(settings)
-            return
-        }
-        // Served by our own ApkFileProvider — no AndroidX FileProvider needed.
-        val uri = Uri.Builder()
-            .scheme("content")
-            .authority("${context.packageName}.provider")
-            .appendPath(apkFile.name)
-            .build()
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        // No REQUEST_INSTALL_PACKAGES (Vivo security blocks the APK with
+        // it + Accessibility). Open the release page; user downloads and
+        // installs manually from the browser/file manager.
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://github.com/JojoBlock/Punch-Android/releases/latest")
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }
 

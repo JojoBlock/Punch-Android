@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Punch" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#245ED5</item>
+        <item name="android:windowBackground">#FFF7EA</item>
+        <item name="android:navigationBarColor">#FFF7EA</item>
+        <item name="android:statusBarColor">#FFF7EA</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

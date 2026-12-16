@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Punch</string>
+    <string name="accessibility_label">Punch Assistant</string>
+    <string name="accessibility_description">Punch reads the screen only when you ask it to, and taps, scrolls or types only on your command. It works without root.</string>
+</resources>

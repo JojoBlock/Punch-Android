@@ -95,6 +95,24 @@ project stays small and builds fast.
 MIT — see [LICENSE](LICENSE). Punch desktop:
 [JojoBlock/Punch](https://github.com/JojoBlock/Punch).
 
+Attribution: the live status pill, hybrid text-first/screenshot-fallback
+observation, and risk-confirm patterns in v0.2.2 are adapted from ideas in
+[DanielOu1208/stardive](https://github.com/DanielOu1208/stardive),
+licensed under the Apache License 2.0. Punch's own code remains MIT;
+no Stardive code is copied verbatim.
+
 
 ## v0.2.1 install fix
 Non-debuggable release APK; REQUEST_INSTALL_PACKAGES removed (Vivo security refused v0.2.0 debug APK). If still blocked: Play Protect > scan, or Settings > Security > Install unknown apps for browser, and Vivo iManager allow. Stable release keystore secret still needed for seamless updates (CI debug key changes each run, so uninstall old before installing a differently-signed build).
+
+
+## v0.2.2 Stardive patterns
+- **Status pill** (`StatusPillOverlay.kt`): Dynamic-Island-style top capsule
+  showing live steps ("Opening Instagram…", "Tapping Send…", "Soch raha hu…").
+  Needs "Display over other apps" (same permission as the bubble).
+- **Hybrid needsVision**: screen questions send visible labels first; a
+  compressed screenshot is attached only when fewer than 3 UI elements are
+  readable — saves slow mobile/Wi-Fi data.
+- **Risk confirm**: tapping Send/Delete/Pay/OTP/password-type buttons pauses
+  on the pill with Confirm/Cancel. Without overlay permission Punch refuses
+  the risky tap instead of running it silently.

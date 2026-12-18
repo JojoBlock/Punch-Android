@@ -97,7 +97,18 @@ object Commands {
         // Tap by label: "tap Send" / "Send par click karo"
         if (text.startsWith("tap ") || text.startsWith("click ")) {
             val label = raw.trim().substringAfter(' ').trim()
-            return if (service?.tapText(label) == true) "$label par tap kar diya."
+            if (service == null) return needService()
+            // Risk gate: send/delete/pay/otp/password… never run silently.
+            if (RiskGate.isRisky(label)) {
+                val shown = StatusPillOverlay.confirm(
+                    context,
+                    "\"$label\" risky hai — tap karu?",
+                    onConfirm = { service.tapText(label) }
+                )
+                return if (shown) "Upar pill par Confirm karo, tabhi \"$label\" tap karunga."
+                else "Ye risky step hai aur pill dikh nahi sakta (overlay permission off hai) — khud tap kar lo, main nahi karunga."
+            }
+            return if (service.tapText(label)) "$label par tap kar diya."
             else "Screen par \"$label\" nahi mila."
         }
 
@@ -105,6 +116,7 @@ object Commands {
         val openName = extractOpenName(text)
         if (openName != null) {
             if (service == null) return needService()
+            StatusPillOverlay.show(context, "Opening $openName…")
             val pkg = KNOWN_APPS[openName]
             if (pkg != null && service.openApp(pkg)) {
                 return "${openName.replaceFirstChar { it.uppercase() }} khul gaya."

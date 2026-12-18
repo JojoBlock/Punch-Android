@@ -37,7 +37,7 @@ object GeminiClient {
     private var cachedWorkingModel: String? = null
 
     /** Blocking call — run on a background thread. */
-    fun chat(apiKey: String, history: List<Pair<String, String>>, screenContext: String = ""): String {
+    fun chat(apiKey: String, history: List<Pair<String, String>>, screenContext: String = "", imageBase64: String? = null): String {
         if (apiKey.isBlank()) {
             return "Pehle Settings me apni Gemini API key daalo, fir main chat kar paunga."
         }
@@ -46,7 +46,7 @@ object GeminiClient {
         var lastStatus = 0
         for (model in candidates) {
             try {
-                val (status, body) = request(model, apiKey, history, screenContext)
+                val (status, body) = request(model, apiKey, history, screenContext, imageBase64)
                 if (status == 200) {
                     cachedWorkingModel = model
                     val reply = parseReply(body)
@@ -76,7 +76,8 @@ object GeminiClient {
         model: String,
         apiKey: String,
         history: List<Pair<String, String>>,
-        screenContext: String
+        screenContext: String,
+        imageBase64: String? = null
     ): Pair<Int, String> {
         val url = URL(
             "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -84,11 +85,26 @@ object GeminiClient {
                 ":generateContent?key=" + URLEncoder.encode(apiKey, "UTF-8")
         )
         val contents = JSONArray()
-        for ((role, text) in history.takeLast(20)) {
+        val recent = history.takeLast(20)
+        for ((index, pair) in recent.withIndex()) {
+            val (role, text) = pair
+            val parts = JSONArray().put(JSONObject().put("text", text))
+            // Hybrid vision: screenshot rides only on the last user turn,
+            // and only when the UI text tree was too sparse to read.
+            if (index == recent.lastIndex && role != "assistant" && !imageBase64.isNullOrBlank()) {
+                parts.put(
+                    JSONObject().put(
+                        "inlineData",
+                        JSONObject()
+                            .put("mimeType", "image/jpeg")
+                            .put("data", imageBase64)
+                    )
+                )
+            }
             contents.put(
                 JSONObject()
                     .put("role", if (role == "assistant") "model" else "user")
-                    .put("parts", JSONArray().put(JSONObject().put("text", text)))
+                    .put("parts", parts)
             )
         }
         val system = if (screenContext.isBlank()) SYSTEM

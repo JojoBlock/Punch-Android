@@ -20,16 +20,30 @@ object ChatEngine {
             return local
         }
 
-        // Screen-vision: include the live screen when asked about it.
+        // Hybrid screen-vision (Stardive pattern): visible labels
+        // first; a compressed screenshot is attached ONLY when the
+        // UI text tree is sparse (needsVision) — saves slow data.
         val lower = text.lowercase()
         val wantsScreen = listOf("screen", "dikha", "kya hai", "padho", "read")
             .any { lower.contains(it) }
-        val screenContext = if (wantsScreen) {
-            PunchAccessibilityService.instance?.screenText() ?: ""
-        } else ""
+        var screenContext = ""
+        var imageBase64: String? = null
+        val service = PunchAccessibilityService.instance
+        if (wantsScreen && service != null) {
+            val observation = service.buildObservation(text)
+            screenContext = observation.optString("elements")
+            if (observation.optBoolean("needsVision")) {
+                StatusPillOverlay.show(context, "Screen dekh raha hu…")
+                imageBase64 = service.captureScreenshotBase64()
+            }
+        }
 
+        StatusPillOverlay.show(context, "Soch raha hu…", autoHideMs = 0)
         history.add("user" to text)
-        val reply = GeminiClient.chat(SecurePrefs.apiKey(context), history, screenContext)
+        val reply = GeminiClient.chat(
+            SecurePrefs.apiKey(context), history, screenContext, imageBase64
+        )
+        StatusPillOverlay.hide()
         history.add("assistant" to reply)
         trim()
         return reply
